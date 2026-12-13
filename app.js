@@ -1,0 +1,283 @@
+(() => {
+  const B = window.BOOK;
+  const R = window.READ || {};
+  const OV = window.OV || {};
+  const L = B.lessons;
+  const P = B.pages;
+  const app = document.getElementById('app');
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const byUnit = u => L.filter(l => l.u === u);
+  const pimg = (k, i) => `img/p/${k}_${pad(i)}.webp`;
+  const timg = (k, i) => `img/t/${k}_${pad(i)}.webp`;
+  let cleanup = null;
+
+  function topbar(crumb) {
+    return `<header class="bar"><a class="brand" href="#/">만화로 읽는 사회 5-2</a><span class="crumb">${crumb || ''}</span><span class="sp"></span><a class="btn" href="#/toc">차례</a></header>`;
+  }
+
+  function viewCover() {
+    document.title = '만화로 읽는 사회 5-2';
+    const pick = [];
+    const step = Math.max(1, Math.floor(L.length / 12));
+    for (let i = 0; i < L.length && pick.length < 12; i += step) pick.push(L[i].k);
+    app.innerHTML = `
+      <section class="cover">
+        <div class="collage">${pick.map(k => `<img src="${timg(k, 2)}" alt="">`).join('')}</div>
+        <div class="card">
+          <h1>만화로 읽는 사회 5-2</h1>
+          <div class="sub">천재교과서 · 차시별 만화 ${L.length}편</div>
+          <div class="meta">1~3단원, 차시마다 12쪽짜리 만화 한 편</div>
+          <div class="books">
+            ${[1, 2, 3].map(u => `<a class="book u${u}" href="#/unit/${u}"><b>${u}권 · ${u}단원</b><span>${esc(B.units[u])}<br>만화 ${byUnit(u).length}편</span></a>`).join('')}
+          </div>
+          <div class="links"><a href="#/toc">전체 차례</a><a href="#/read/${L[0].k}">처음부터 읽기</a><a href="#/about">이 책에 대하여</a></div>
+          <div class="foot">Gemini Notebook 만화로 만든 수업용 자료 · 2026년 12월</div>
+        </div>
+      </section>`;
+  }
+
+  function viewToc() {
+    document.title = '차례 · 만화로 읽는 사회 5-2';
+    app.innerHTML = topbar('차례') + `
+      <main class="wrap"><h2 class="title">차례</h2><div class="toc">
+        ${[1, 2, 3].map(u => `<div class="col u${u}"><h3><a href="#/unit/${u}">${u}단원 · ${esc(B.units[u])}</a></h3>
+          ${byUnit(u).map(l => `<a class="row" href="#/read/${l.k}"><span class="no">${pad(l.n)}</span><span class="tp">${esc(l.topic)}${OV[l.k] ? ' <span class="badge">오디오 해설</span>' : ''}</span><span class="ct">「${esc(l.comic)}」</span></a>`).join('')}
+        </div>`).join('')}
+      </div></main>`;
+  }
+
+  function viewUnit(u) {
+    const ls = byUnit(u);
+    if (!ls.length) return go('#/');
+    document.title = `${u}단원 · 만화로 읽는 사회 5-2`;
+    app.innerHTML = topbar(`${u}단원 · ${esc(B.units[u])}`) + `
+      <section class="unit-hero u${u}"><div class="wrap">
+        <div><div class="big">${u}단원</div><h2>${esc(B.units[u])}</h2><p>차시별 만화 ${ls.length}편</p></div>
+        <img src="${pimg(ls[0].k, 1)}" alt="">
+      </div></section>
+      <main class="wrap u${u}"><div class="grid">
+        ${ls.map(l => `<a class="lcard" href="#/read/${l.k}"><div class="th"><img loading="lazy" src="${timg(l.k, 1)}" alt=""></div>
+          <div class="bd"><div class="no">${pad(l.n)}차시 · ${esc(l.topic)}${OV[l.k] ? ' <span class="badge">오디오 해설</span>' : ''}</div><div class="tt">${esc(l.title)}</div><div class="ct">만화 「${esc(l.comic)}」</div></div></a>`).join('')}
+      </div>
+      <nav class="unit-nav">${u > 1 ? `<a href="#/unit/${u - 1}">← ${u - 1}단원</a>` : '<span></span>'}${u < 3 ? `<a href="#/unit/${u + 1}">${u + 1}단원 →</a>` : '<a href="#/about">이 책에 대하여 →</a>'}</nav>
+      </main>`;
+  }
+
+  function viewAbout() {
+    document.title = '이 책에 대하여 · 만화로 읽는 사회 5-2';
+    app.innerHTML = topbar('이 책에 대하여') + `
+      <main class="wrap about"><h2 class="title">이 책에 대하여</h2><ul>
+        <li>천재교과서 사회 5-2의 차시별 교과서 PDF를 소스로, Gemini Notebook의 만화 기능으로 만들었습니다.</li>
+        <li>차시마다 만화 1편(12쪽)씩, 모두 ${L.length}편입니다. 각 만화 앞에는 차시와 학습 주제를 적은 쪽이 있습니다.</li>
+        <li>AI가 그린 만화라서 사실과 다른 내용, 엉터리 한자나 글자가 들어 있을 수 있습니다. 수업 전에 확인해 주세요.</li>
+        <li>교과서를 바탕으로 만든 자료이므로 학급 수업용으로 사용하고 외부 공개는 삼가 주세요.</li>
+        <li>그림 오른쪽 아래의 Gemini Notebook 표시는 원본 그대로 두었습니다.</li>
+      </ul>
+      <p class="muted">읽는 화면에서: ← → 방향키나 화면 좌우를 눌러 넘기고, F 키로 전체 화면, Esc로 나갑니다.</p>
+      </main>`;
+  }
+
+  function viewRead(k, startAt) {
+    const idx = L.findIndex(l => l.k === k);
+    if (idx < 0) return go('#/toc');
+    const l = L[idx], prevL = L[idx - 1], nextL = L[idx + 1];
+    const total = P + 2; // 0 = opener, 1..P = pages, P+1 = end card
+    let cur = Math.min(Math.max(startAt || 0, 0), total - 1);
+    document.title = `${l.u}단원 ${pad(l.n)}차시 · ${l.comic}`;
+    app.innerHTML = `
+      <div class="reader u${l.u}">
+        <div class="rbar">
+          <a href="#/unit/${l.u}">← ${l.u}단원</a>
+          <div class="info"><b>${pad(l.n)}차시 ${esc(l.topic)}</b> · 「${esc(l.comic)}」</div>
+          <span class="cnt"></span>
+          ${R[l.k] ? `<button class="rd" title="읽어 주기 (R)">읽어 주기</button><button class="rp" title="일시정지 (P)" hidden>일시정지</button><button class="rs" title="읽기 빠르기" hidden>보통 빠르기</button><button class="rm" title="읽을 범위" hidden>해설 포함</button>` : ''}
+          ${OV[l.k] ? `<span class="ovt" hidden></span><button class="ov" title="오디오 해설 (A)">오디오 해설 듣기</button>` : ''}
+          <button class="fs" title="전체 화면 (F)">전체 화면</button>
+        </div>
+        <div class="stage">
+          <div class="slide"></div>
+          <div class="rcap" hidden></div>
+          <button class="nav prev" aria-label="이전"><span>‹</span></button>
+          <button class="nav next" aria-label="다음"><span>›</span></button>
+        </div>
+        <div class="strip">
+          <button data-i="0"><div class="op">${pad(l.n)}차시</div></button>
+          ${Array.from({ length: P }, (_, i) => `<button data-i="${i + 1}"><img loading="lazy" src="${timg(l.k, i + 1)}" alt="${i + 1}쪽"></button>`).join('')}
+          <button data-i="${P + 1}"><div class="op">끝</div></button>
+        </div>
+      </div>`;
+    const root = app.querySelector('.reader');
+    const slide = root.querySelector('.slide');
+    const cnt = root.querySelector('.cnt');
+    const strip = [...root.querySelectorAll('.strip button')];
+
+    // ---------- 읽어 주기 ----------
+    const rd = R[l.k];
+    const btnRd = root.querySelector('.rd'), btnRp = root.querySelector('.rp'), btnRs = root.querySelector('.rs'), btnRm = root.querySelector('.rm');
+    let bubblesOnly = localStorage.getItem('readBubblesOnly') === '1';
+    const cap = root.querySelector('.rcap');
+    const SPEEDS = [[1, '보통 빠르기'], [1.15, '조금 빠르게'], [0.9, '천천히']];
+    let reading = !!rd && localStorage.getItem('readAloud') === '1';
+    let paused = false, speedIx = +(localStorage.getItem('readSpeed') || 0) % SPEEDS.length;
+    let audio = null, timer = null, token = 0;
+    function stopAudio() { token++; clearTimeout(timer); if (audio) { audio.onended = null; audio.onerror = null; audio.pause(); audio = null; } slide.querySelectorAll('.hl').forEach(e => e.remove()); cap.hidden = true; }
+    function syncBtns() {
+      if (!rd) return;
+      btnRd.textContent = reading ? '읽어 주기 끄기' : '읽어 주기';
+      btnRd.classList.toggle('on', reading);
+      btnRp.hidden = btnRs.hidden = btnRm.hidden = !reading;
+      btnRm.textContent = bubblesOnly ? '말풍선만' : '해설 포함';
+      btnRp.textContent = paused ? '계속 읽기' : '일시정지';
+      btnRs.textContent = SPEEDS[speedIx][1];
+    }
+    function play(src, onDone, my) {
+      audio = new Audio(src); audio.playbackRate = SPEEDS[speedIx][0];
+      audio.onended = () => { if (my === token) onDone(); };
+      audio.onerror = () => { if (my === token) timer = setTimeout(onDone, 800); };
+      if (!paused) audio.play().catch(() => { reading = false; syncBtns(); });
+    }
+    function readSlide() {
+      stopAudio();
+      if (!reading || !rd) return;
+      const my = token;
+      const base = `audio/${l.k}/`;
+      const after = ms => { timer = setTimeout(() => { if (my === token && reading && !paused) { if (cur < total - 1) step(1); else if (nextL && R[nextL.k]) go(`#/read/${nextL.k}`); } }, ms); };
+      if (cur === 0) { const ops = rd.opener || []; let j = 0; const nx = () => { if (my !== token) return; if (j >= ops.length) return after(900); play(base + ops[j++], () => { timer = setTimeout(nx, 300); }, my); }; return nx(); }
+      if (cur === total - 1) return;
+      const items = (rd.pages[cur] || []).filter(b => !bubblesOnly || b.kind === 'bubble');
+      let i = 0;
+      const next = () => {
+        if (my !== token) return;
+        slide.querySelectorAll('.hl').forEach(e => e.remove());
+        if (i >= items.length) { cap.hidden = true; return after(1200); }
+        const b = items[i];
+        const hl = document.createElement('div'); hl.className = 'hl';
+        hl.style.cssText = `left:${b.box[0] * 100}%;top:${b.box[1] * 100}%;width:${b.box[2] * 100}%;height:${b.box[3] * 100}%`;
+        slide.appendChild(hl);
+        cap.textContent = b.text; cap.hidden = false; cap.dataset.who = b.who;
+        i++;
+        let j = 0;
+        const clip = () => { if (my !== token) return; if (j >= b.a.length) { timer = setTimeout(next, 250); return; } play(base + b.a[j++], () => { timer = setTimeout(clip, 200); }, my); };
+        clip();
+      };
+      if (!items.length) return after(3000);
+      next();
+    }
+    if (rd) {
+      btnRd.onclick = () => { reading = !reading; paused = false; localStorage.setItem('readAloud', reading ? '1' : '0'); syncBtns(); reading ? readSlide() : stopAudio(); };
+      btnRp.onclick = () => { paused = !paused; syncBtns(); if (paused) { clearTimeout(timer); audio && audio.pause(); } else if (audio && !audio.ended) audio.play(); else readSlide(); };
+      btnRm.onclick = () => { bubblesOnly = !bubblesOnly; localStorage.setItem('readBubblesOnly', bubblesOnly ? '1' : '0'); syncBtns(); readSlide(); };
+      btnRs.onclick = () => { speedIx = (speedIx + 1) % SPEEDS.length; localStorage.setItem('readSpeed', speedIx); if (audio) audio.playbackRate = SPEEDS[speedIx][0]; syncBtns(); };
+      syncBtns();
+    }
+
+    // ---------- 오디오 해설 (쪽 따라 넘김) ----------
+    const ov = OV[l.k];
+    const btnOv = root.querySelector('.ov'), ovT = root.querySelector('.ovt');
+    let ovAudio = null, ovOn = false;
+    const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const ovPage = t => { let p = 1; ov.cues.forEach((c, i) => { if (t >= c - 0.05) p = i + 1; }); return p; };
+    function ovSyncBtn() { if (!ov) return; const playing = ovOn && !ovAudio.paused; btnOv.textContent = playing ? '해설 멈춤' : (ovOn ? '해설 이어 듣기' : '오디오 해설 듣기'); btnOv.classList.toggle('on', playing); ovT.hidden = !ovOn; }
+    let ovHold = 0, ovRaf = 0;
+    const ovStart = page => (ov.starts || ov.cues)[page - 1];
+    function ovJump(page) { ovHold = page; ovAudio.currentTime = ovStart(page); }
+    function ovSeekTo(page) { if (!ov || !ovOn) return; if (page < 1 || page > P) { ovAudio.pause(); return; } if (ovPage(ovAudio.currentTime) !== page || ovHold) ovJump(page); }
+    function ovTick() {
+      ovRaf = 0;
+      if (!ovAudio || ovAudio.paused) return;
+      const t = ovAudio.currentTime;
+      if (ovHold) { if (t >= ov.cues[ovHold - 1] - 0.05) ovHold = 0; }
+      else { const p = ovPage(t); if (p !== cur) { cur = p; render(true); } }
+      ovRaf = requestAnimationFrame(ovTick);
+    }
+    if (ov) {
+      ovAudio = new Audio(ov.src); ovAudio.preload = 'metadata';
+      ovAudio.ontimeupdate = () => { ovT.textContent = `${mmss(ovAudio.currentTime)} / ${mmss(ovAudio.duration || ov.dur)}`; };
+      ovAudio.onended = () => { ovOn = false; cur = total - 1; render(true); ovSyncBtn(); };
+      ovAudio.onplay = () => { ovSyncBtn(); if (!ovRaf) ovRaf = requestAnimationFrame(ovTick); };
+      ovAudio.onpause = ovSyncBtn;
+      btnOv.onclick = () => {
+        if (ovOn && !ovAudio.paused) { ovAudio.pause(); return; }
+        ovOn = true;
+        if (cur < 1 || cur > P) { cur = 1; render(true); ovJump(1); }
+        else if (ovPage(ovAudio.currentTime) !== cur) ovJump(cur);
+        ovAudio.play().catch(() => {}); ovSyncBtn();
+      };
+    }
+
+    function render(fromAudio) {
+      stopAudio();
+      if (cur === 0) {
+        slide.innerHTML = `<div class="opener u${l.u}"><div>
+          <div class="ul">${l.u}단원 · ${esc(B.units[l.u])}</div>
+          <div class="num">${pad(l.n)}<small>차시</small></div>
+          <div class="lt">${esc(l.title)}</div>
+          <div class="bar2"></div>
+          <div class="ct">만화 「${esc(l.comic)}」</div></div>
+          <img src="${pimg(l.k, 1)}" alt=""></div>`;
+      } else if (cur === total - 1) {
+        slide.innerHTML = `<div class="endcard u${l.u}"><h3>「${esc(l.comic)}」 끝</h3>
+          <p>${l.u}단원 ${pad(l.n)}차시 · ${esc(l.title)}</p>${OV[l.k] ? '<p>오디오 해설을 누르면 1쪽부터 쪽을 넘겨 가며 들려줍니다.</p>' : ''}
+          <div class="acts">${nextL ? `<a class="pri" href="#/read/${nextL.k}">다음 차시: ${pad(nextL.n)} ${esc(nextL.topic)} →</a>` : ''}<a href="#/unit/${l.u}">${l.u}단원 차례</a><a href="#/read/${l.k}">처음부터 다시</a></div></div>`;
+      } else {
+        slide.innerHTML = `<img src="${pimg(l.k, cur)}" alt="${cur}쪽">`;
+        [cur + 1, cur + 2].filter(i => i <= P).forEach(i => { const im = new Image(); im.src = pimg(l.k, i); });
+      }
+      cnt.textContent = cur === 0 ? '표지' : cur === total - 1 ? '끝' : `${cur} / ${P}`;
+      strip.forEach((b, i) => b.classList.toggle('on', i === cur));
+      strip[cur].scrollIntoView({ block: 'nearest', inline: 'center' });
+      history.replaceState(null, '', `#/read/${l.k}${cur ? '/' + cur : ''}`);
+      if (!fromAudio) ovSeekTo(cur);
+      readSlide();
+    }
+    function step(d) {
+      const n = cur + d;
+      if (n < 0) { if (prevL) go(`#/read/${prevL.k}/${P + 1}`); return; }
+      if (n >= total) { if (nextL) go(`#/read/${nextL.k}`); return; }
+      cur = n; render();
+    }
+    function fullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else (root.requestFullscreen ? root.requestFullscreen() : Promise.reject()).catch(() => root.classList.toggle('full'));
+    }
+    root.querySelector('.prev').onclick = () => step(-1);
+    root.querySelector('.next').onclick = () => step(1);
+    root.querySelector('.fs').onclick = fullscreen;
+    strip.forEach(b => b.onclick = () => { cur = +b.dataset.i; render(); });
+    const onKey = e => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+      else if (e.key === 'f' || e.key === 'F') fullscreen();
+      else if ((e.key === 'r' || e.key === 'R') && rd) btnRd.click();
+      else if ((e.key === 'a' || e.key === 'A') && ov) btnOv.click();
+      else if ((e.key === 'p' || e.key === 'P') && rd && reading) btnRp.click();
+      else if (e.key === 'Escape' && !document.fullscreenElement) go(`#/unit/${l.u}`);
+      else if (e.key === 'Home') { cur = 0; render(); }
+      else if (e.key === 'End') { cur = total - 1; render(); }
+    };
+    const onFs = () => root.classList.toggle('full', !!document.fullscreenElement);
+    let sx = null;
+    const stage = root.querySelector('.stage');
+    stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); sx = null; });
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('fullscreenchange', onFs);
+    cleanup = () => { stopAudio(); if (ovAudio) { ovAudio.pause(); ovAudio.ontimeupdate = null; cancelAnimationFrame(ovRaf); } document.removeEventListener('keydown', onKey); document.removeEventListener('fullscreenchange', onFs); };
+    render();
+  }
+
+  function go(h) { location.hash = h; }
+  function route() {
+    if (cleanup) { cleanup(); cleanup = null; }
+    const h = location.hash.replace(/^#\/?/, '').split('/');
+    window.scrollTo(0, 0);
+    if (h[0] === 'toc') viewToc();
+    else if (h[0] === 'unit') viewUnit(+h[1]);
+    else if (h[0] === 'read') viewRead(h[1], +h[2] || 0);
+    else if (h[0] === 'about') viewAbout();
+    else viewCover();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
