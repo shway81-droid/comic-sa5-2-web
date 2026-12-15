@@ -67,7 +67,7 @@
         <div><span class="n">3</span><b>오디오 해설 켜기</b><p>🎧 오디오 해설 버튼(또는 A 키)을 누르면 설명에 맞춰 쪽이 넘어가요.</p></div>
         <div><span class="n">4</span><b>링크로 나누기</b><p>차시 주소를 학생에게 보내면 그 만화가 바로 열려요.</p></div>
       </div>
-      <footer class="h-foot">딸깍 학습만화 · 교과서 내용을 바탕으로 만든 수업용 자료입니다 · 검색 엔진에 노출되지 않습니다<br>만화와 해설은 AI로 만들었으니 선생님이 검토 후 사용해 주세요</footer>
+      <footer class="h-foot">딸깍 학습만화 · 교과서 내용을 바탕으로 만든 수업용 자료입니다<br>만화와 해설은 AI로 만들었으니 선생님이 검토 후 사용해 주세요</footer>
     </div></div>`;
     app.querySelectorAll('.h-chip:not(.off)').forEach(c => c.onclick = () => {
       const f = c.dataset.f; sel[f] = f === 'grade' || f === 'term' ? +c.dataset.v : c.dataset.v;
