@@ -28,7 +28,7 @@
     { pub: '천재교과서', grade: 5, subj: '도덕', term: 0, title: '도덕 5' },
   ];
   const SUBJ = { 사회: '#D9772B', 과학: '#3D8B5A', 도덕: '#3E86B8', 국어: '#B5485C', 수학: '#6A5BB0' };
-  const PUBS = ['천재교과서', '비상교육', '미래엔', '동아출판', '지학사', '아이스크림'];
+  const PUBS = ['천재교과서', '아이스크림', '비상교육', '미래엔', '동아출판', '지학사'];
   function viewHome() {
     document.title = '딸깍 학습만화';
     const sel = JSON.parse(localStorage.getItem('ddalkak_sel') || 'null') || { pub: '천재교과서', grade: 5, subj: '사회', term: 2 };
