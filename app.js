@@ -12,8 +12,11 @@
   const timg = (k, i) => `img/t/${k}_${pad(i)}.webp`;
   let cleanup = null;
 
+  // 첫 화면(딸깍 책장)으로 가는 버튼: 선으로 그린 집 아이콘 + 사이트 이름
+  const HOME_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>';
+  const homeBtn = cls => `<a class="home-btn ${cls || ''}" href="#/" title="첫 화면으로">${HOME_ICON}<span>딸깍 학습만화</span></a>`;
   function topbar(crumb) {
-    return `<header class="bar"><a class="home-link" href="#/" title="딸깍 학습만화 첫 화면">👆</a><a class="brand" href="#/book">만화로 읽는 사회 5-2</a><span class="crumb">${crumb || ''}</span><span class="sp"></span><a class="btn" href="#/toc">차례</a></header>`;
+    return `<header class="bar">${homeBtn()}<span class="sep">›</span><a class="brand" href="#/book">사회 5-2</a>${crumb ? `<span class="sep">›</span><span class="crumb">${crumb}</span>` : ''}<span class="sp"></span><a class="btn" href="#/toc">차례</a></header>`;
   }
 
   // 딸깍 학습만화 첫 화면(책장). 책이 늘면 SHELF 에 한 줄씩 추가한다.
@@ -146,7 +149,7 @@
     app.innerHTML = `
       <div class="reader u${l.u}">
         <div class="rbar">
-          <a class="home-link" href="#/" title="딸깍 학습만화 첫 화면">👆</a>
+          ${homeBtn('dark')}
           <a href="#/unit/${l.u}">← ${l.u}단원</a>
           <div class="info"><b>${pad(l.n)}차시 ${esc(l.topic)}</b> · 「${esc(l.comic)}」</div>
           <span class="cnt"></span>
