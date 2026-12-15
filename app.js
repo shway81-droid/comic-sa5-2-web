@@ -13,7 +13,64 @@
   let cleanup = null;
 
   function topbar(crumb) {
-    return `<header class="bar"><a class="brand" href="#/">만화로 읽는 사회 5-2</a><span class="crumb">${crumb || ''}</span><span class="sp"></span><a class="btn" href="#/toc">차례</a></header>`;
+    return `<header class="bar"><a class="home-link" href="#/" title="딸깍 학습만화 첫 화면">👆</a><a class="brand" href="#/book">만화로 읽는 사회 5-2</a><span class="crumb">${crumb || ''}</span><span class="sp"></span><a class="btn" href="#/toc">차례</a></header>`;
+  }
+
+  // 딸깍 학습만화 첫 화면(책장). 책이 늘면 SHELF 에 한 줄씩 추가한다.
+  const SHELF = [
+    { pub: '천재교과서', grade: 5, subj: '사회', term: 2, title: '사회 5-2', href: '#/book', ready: true },
+    { pub: '천재교과서', grade: 5, subj: '사회', term: 1, title: '사회 5-1' },
+    { pub: '천재교과서', grade: 6, subj: '사회', term: 1, title: '사회 6-1' },
+    { pub: '천재교과서', grade: 5, subj: '과학', term: 2, title: '과학 5-2' },
+    { pub: '천재교과서', grade: 5, subj: '도덕', term: 0, title: '도덕 5' },
+  ];
+  const SUBJ = { 사회: '#D9772B', 과학: '#3D8B5A', 도덕: '#3E86B8', 국어: '#B5485C', 수학: '#6A5BB0' };
+  const PUBS = ['천재교과서', '비상교육', '미래엔', '동아출판', '지학사', '아이스크림'];
+  function viewHome() {
+    document.title = '딸깍 학습만화';
+    const sel = JSON.parse(localStorage.getItem('ddalkak_sel') || 'null') || { pub: '천재교과서', grade: 5, subj: '사회', term: 2 };
+    const has = (f, v) => SHELF.some(b => b.ready && b[f] === v);
+    const chip = (f, v, label, dot) => `<button class="h-chip${sel[f] === v ? ' on' : ''}${has(f, v) ? '' : ' off'}" data-f="${f}" data-v="${v}">${dot ? `<i style="background:${dot}"></i>` : ''}${label}</button>`;
+    const pick = ['1-01', '1-05', '1-08', '1-13', '1-17', '2-02', '2-07', '2-10', '2-13', '3-01', '3-04', '3-08'].filter(k => L.some(l => l.k === k));
+    const last = L.find(l => l.k === localStorage.getItem('ddalkak_last'));
+    const nAudio = Object.keys(OV).length;
+    const book = b => b.ready
+      ? `<a class="h-book" href="${b.href}" style="--c:${SUBJ[b.subj]}"><div class="pic" style="background-image:url(${timg('2-01', 1)})"></div>
+          <div class="info"><span class="pub">${b.pub}</span><span class="ttl">${b.title}</span><span class="sub">만화 ${L.length}편 · 3단원</span>
+          <div class="meta"><span class="tag">🎧 오디오 ${nAudio}편</span><span class="tag">${b.grade}학년</span></div></div></a>`
+      : `<div class="h-book soon"><div class="info"><span class="pub">${b.pub}</span><span class="ttl">${b.title}</span><span class="sub">준비 중</span></div></div>`;
+    const sorted = SHELF.slice().sort((a, b) => (b.ready - a.ready) || ((b.subj === sel.subj) - (a.subj === sel.subj)) || ((b.grade === sel.grade) - (a.grade === sel.grade)));
+    app.innerHTML = `<div class="home"><div class="h-wrap">
+      <header class="h-top"><a class="h-logo" href="#/"><span class="mark">👆</span><span>딸깍 학습만화<small>교과서 차시를 만화와 오디오 해설로</small></span></a>
+        <nav><a href="#/about">이 사이트에 대해</a></nav></header>
+      <section class="h-hero"><div class="mosaic">${pick.map((k, i) => `<img src="${timg(k, (i % 5) + 2)}" alt="">`).join('')}</div>
+        <div class="txt"><h1>딸깍, 한 번이면<br><em>교과서가 만화</em>가 돼요</h1>
+          <p>차시마다 12쪽짜리 만화 한 편.<br>오디오 해설을 켜면 설명에 맞춰 쪽이 저절로 넘어가요.</p>
+          <div class="cta"><a class="h-btn main" href="#shelf">📚 책장에서 고르기</a><a class="h-btn" href="#how">🎧 오디오 해설이란?</a></div></div></section>
+      ${last ? `<a class="h-resume" href="#/read/${last.k}"><img src="${timg(last.k, 1)}" alt=""><span><b>이어 보기 · 천재 사회 5-2</b><span>${last.u}단원 ${last.n}차시 · ${esc(last.comic)}</span></span><span class="h-btn main go">이어서 보기 →</span></a>` : ''}
+      <h2>책 고르기 <small>지금은 천재교과서 · 5학년 · 사회만 준비됐어요</small></h2>
+      <div class="h-pick">
+        <div class="row"><label>출판사</label>${PUBS.map(p => chip('pub', p, p)).join('')}</div>
+        <div class="row"><label>학년</label>${[3, 4, 5, 6].map(g => chip('grade', g, g + '학년')).join('')}</div>
+        <div class="row"><label>과목</label>${Object.keys(SUBJ).map(s => chip('subj', s, s, SUBJ[s])).join('')}</div>
+        <div class="row"><label>학기</label>${chip('term', 1, '1학기')}${chip('term', 2, '2학기')}</div>
+      </div>
+      <h2 id="shelf">책장 <small>완성 ${SHELF.filter(b => b.ready).length}권 · 준비 중 ${SHELF.filter(b => !b.ready).length}권</small></h2>
+      <div class="h-shelf">${sorted.map(book).join('')}</div>
+      <h2 id="how">이렇게 써요</h2>
+      <div class="h-how">
+        <div><span class="n">1</span><b>책 고르기</b><p>출판사·학년·과목을 딸깍 고르면 책장에서 그 책을 찾을 수 있어요.</p></div>
+        <div><span class="n">2</span><b>차시 고르기</b><p>오늘 배우는 차시를 누르면 12쪽 만화가 열려요.</p></div>
+        <div><span class="n">3</span><b>오디오 해설 켜기</b><p>🎧 오디오 해설 버튼(또는 A 키)을 누르면 설명에 맞춰 쪽이 넘어가요.</p></div>
+        <div><span class="n">4</span><b>링크로 나누기</b><p>차시 주소를 학생에게 보내면 그 만화가 바로 열려요.</p></div>
+      </div>
+      <footer class="h-foot">딸깍 학습만화 · 교과서 내용을 바탕으로 만든 수업용 자료입니다 · 검색 엔진에 노출되지 않습니다<br>만화와 해설은 AI로 만들었으니 선생님이 검토 후 사용해 주세요</footer>
+    </div></div>`;
+    app.querySelectorAll('.h-chip:not(.off)').forEach(c => c.onclick = () => {
+      const f = c.dataset.f; sel[f] = f === 'grade' || f === 'term' ? +c.dataset.v : c.dataset.v;
+      localStorage.setItem('ddalkak_sel', JSON.stringify(sel)); viewHome();
+    });
+    app.querySelectorAll('.h-hero .cta a').forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: 'smooth' }); });
   }
 
   function viewCover() {
@@ -31,7 +88,7 @@
           <div class="books">
             ${[1, 2, 3].map(u => `<a class="book u${u}" href="#/unit/${u}"><b>${u}권 · ${u}단원</b><span>${esc(B.units[u])}<br>만화 ${byUnit(u).length}편</span></a>`).join('')}
           </div>
-          <div class="links"><a href="#/toc">전체 차례</a><a href="#/read/${L[0].k}">처음부터 읽기</a><a href="#/about">이 책에 대하여</a></div>
+          <div class="links"><a href="#/">← 딸깍 책장</a><a href="#/toc">전체 차례</a><a href="#/read/${L[0].k}">처음부터 읽기</a><a href="#/about">이 책에 대하여</a></div>
           <div class="foot">Gemini Notebook 만화로 만든 수업용 자료 · 2026년 12월</div>
         </div>
       </section>`;
@@ -81,6 +138,7 @@
   function viewRead(k, startAt) {
     const idx = L.findIndex(l => l.k === k);
     if (idx < 0) return go('#/toc');
+    try { localStorage.setItem('ddalkak_last', k); } catch (e) {}
     const l = L[idx], prevL = L[idx - 1], nextL = L[idx + 1];
     const total = P + 2; // 0 = opener, 1..P = pages, P+1 = end card
     let cur = Math.min(Math.max(startAt || 0, 0), total - 1);
@@ -88,6 +146,7 @@
     app.innerHTML = `
       <div class="reader u${l.u}">
         <div class="rbar">
+          <a class="home-link" href="#/" title="딸깍 학습만화 첫 화면">👆</a>
           <a href="#/unit/${l.u}">← ${l.u}단원</a>
           <div class="info"><b>${pad(l.n)}차시 ${esc(l.topic)}</b> · 「${esc(l.comic)}」</div>
           <span class="cnt"></span>
@@ -276,7 +335,8 @@
     else if (h[0] === 'unit') viewUnit(+h[1]);
     else if (h[0] === 'read') viewRead(h[1], +h[2] || 0);
     else if (h[0] === 'about') viewAbout();
-    else viewCover();
+    else if (h[0] === 'book') viewCover();
+    else viewHome();
   }
   window.addEventListener('hashchange', route);
   route();

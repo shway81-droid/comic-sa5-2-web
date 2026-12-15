@@ -144,3 +144,61 @@ h2.title { font-weight: 800; font-size: clamp(28px, 4vw, 40px); margin-bottom: 2
 .reader .rbar button.ov { background: #3D6B4F; color: #fff; }
 .reader .rbar button.ov.on { background: #F2B84B; color: #1b1c21; }
 .reader .rbar .ovt { color: #cfcfd4; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* ── 딸깍 학습만화 첫 화면(#/) ── */
+.home { --soc:#D9772B; padding-bottom: 10px; }
+.home .h-wrap { width: min(1180px, 92vw); margin: 0 auto; }
+.h-top { padding: 22px 0 10px; display: flex; align-items: center; gap: 14px; }
+.h-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 26px; }
+.h-logo .mark { width: 44px; height: 44px; border-radius: 14px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 22px; box-shadow: var(--shadow); transform: rotate(-6deg); }
+.h-logo small { display: block; font-weight: 400; font-size: 13px; color: var(--gray); margin-top: 2px; }
+.h-top nav { margin-left: auto; }
+.h-top nav a { padding: 9px 16px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); font-weight: 700; font-size: 14px; }
+.h-hero { position: relative; margin-top: 14px; border-radius: 26px; overflow: hidden; min-height: 300px; display: flex; align-items: center; box-shadow: var(--shadow-lg); }
+.h-hero .mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; }
+.h-hero .mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.h-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247,241,227,.97) 0%, rgba(247,241,227,.92) 45%, rgba(247,241,227,.15) 100%); }
+.h-hero .txt { position: relative; z-index: 1; padding: 40px clamp(24px, 5vw, 56px); max-width: 620px; }
+.h-hero h1 { font-size: clamp(30px, 4.4vw, 48px); font-weight: 800; line-height: 1.2; }
+.h-hero h1 em { font-style: normal; color: var(--soc); }
+.h-hero p { margin-top: 12px; color: #4a4a52; font-size: 17px; line-height: 1.6; }
+.h-hero .cta { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+.h-btn { display: inline-block; padding: 13px 20px; border-radius: 14px; font-weight: 800; font-size: 16px; background: #fff; box-shadow: var(--shadow); transition: transform .08s; }
+.h-btn.main { background: var(--ink); color: #fff; }
+.h-btn:active, .h-book:active, .h-chip:active, .h-resume:active { transform: translateY(2px) scale(.98); }
+.h-resume { margin-top: 18px; display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow); }
+.h-resume img { width: 120px; height: 68px; object-fit: cover; border-radius: 10px; }
+.h-resume b { display: block; font-size: 16px; }
+.h-resume span span { color: var(--gray); font-size: 14px; }
+.h-resume .go { margin-left: auto; white-space: nowrap; }
+.home h2 { margin: 38px 0 14px; font-size: 22px; font-weight: 800; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; scroll-margin-top: 16px; }
+.home h2 small { font-size: 14px; color: var(--gray); font-weight: 400; }
+.h-pick { background: #fff; border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow); display: grid; gap: 12px; }
+.h-pick .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.h-pick label { width: 64px; font-weight: 800; color: var(--gray); font-size: 14px; }
+.h-chip { padding: 8px 15px; border-radius: 999px; background: var(--cream); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; color: inherit; }
+.h-chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.h-chip.off { opacity: .4; cursor: default; }
+.h-chip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.h-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 22px 18px; padding: 22px 20px 26px; background: linear-gradient(#efe3c8, #e6d6b4); border-radius: 20px; box-shadow: inset 0 -14px 0 #c9b28a; }
+.h-book { position: relative; aspect-ratio: 3/4; border-radius: 6px 14px 14px 6px; overflow: hidden; background: var(--c); color: #fff; box-shadow: var(--shadow-lg), inset 8px 0 0 rgba(0,0,0,.18); display: flex; flex-direction: column; transition: transform .12s; }
+a.h-book:hover { transform: translateY(-6px) rotate(-1deg); }
+.h-book .pic { height: 46%; background-size: cover; background-position: center; border-bottom: 4px solid rgba(255,255,255,.85); }
+.h-book .info { padding: 12px 14px 14px 18px; display: flex; flex-direction: column; flex: 1; }
+.h-book .pub { font-size: 12px; opacity: .85; }
+.h-book .ttl { font-size: 22px; font-weight: 800; margin-top: 4px; line-height: 1.2; }
+.h-book .sub { font-size: 13px; opacity: .9; margin-top: 4px; }
+.h-book .meta { margin-top: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.h-book .tag { font-size: 11.5px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,.22); }
+.h-book.soon { background: repeating-linear-gradient(45deg, #d8ccb3 0 10px, #d2c5aa 10px 20px); color: #6f6655; box-shadow: var(--shadow), inset 8px 0 0 rgba(0,0,0,.06); }
+.h-book.soon .info { justify-content: center; align-items: center; text-align: center; }
+.h-book.soon .ttl { font-size: 18px; }
+.h-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.h-how div { background: #fff; border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+.h-how .n { width: 34px; height: 34px; border-radius: 50%; background: var(--cream-2); display: grid; place-items: center; font-weight: 800; }
+.h-how b { display: block; margin-top: 10px; font-size: 16px; }
+.h-how p { margin-top: 6px; font-size: 14px; color: var(--gray); line-height: 1.55; }
+.h-foot { margin: 46px 0 30px; color: var(--gray); font-size: 13px; text-align: center; line-height: 1.7; }
+.bar .home-link { font-size: 20px; line-height: 1; }
+@media (max-width: 560px) { .h-resume img { display: none; } .h-pick label { width: 100%; } }
+.rbar .home-link { font-size: 18px; line-height: 1; padding: 4px 6px; }
