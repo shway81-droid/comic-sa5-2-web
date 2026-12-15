@@ -44,7 +44,7 @@
       : `<div class="h-book soon"><div class="info"><span class="pub">${b.pub}</span><span class="ttl">${b.title}</span><span class="sub">준비 중</span></div></div>`;
     const sorted = SHELF.slice().sort((a, b) => (b.ready - a.ready) || ((b.subj === sel.subj) - (a.subj === sel.subj)) || ((b.grade === sel.grade) - (a.grade === sel.grade)));
     app.innerHTML = `<div class="home"><div class="h-wrap">
-      <header class="h-top"><a class="h-logo" href="#/"><span class="mark">👆</span><span>딸깍 학습만화<small>교과서 차시를 만화와 오디오 해설로</small></span></a>
+      <header class="h-top"><a class="h-logo" href="#/"><svg class="mark" aria-hidden="true" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="10" fill="#26262E"/><rect x="9" y="9" width="13" height="16" rx="3" fill="#fff"/><rect x="26" y="9" width="13" height="10" rx="3" fill="#fff"/><rect x="26" y="23" width="13" height="16" rx="3" fill="#D9772B"/><rect x="9" y="29" width="13" height="10" rx="3" fill="#fff"/></svg><span>딸깍 학습만화<small>교과서 차시를 만화와 오디오 해설로</small></span></a>
         <nav><a href="#/about">이 사이트에 대해</a></nav></header>
       <section class="h-hero"><div class="mosaic">${pick.map((k, i) => `<img src="${timg(k, (i % 5) + 2)}" alt="">`).join('')}</div>
         <div class="txt"><h1>딸깍, 한 번이면<br><em>교과서가 만화</em>가 돼요</h1>
