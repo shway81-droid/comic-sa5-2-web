@@ -327,6 +327,14 @@
     document.addEventListener('fullscreenchange', onFs);
     cleanup = () => { stopAudio(); if (ovAudio) { ovAudio.pause(); ovAudio.ontimeupdate = null; cancelAnimationFrame(ovRaf); } document.removeEventListener('keydown', onKey); document.removeEventListener('fullscreenchange', onFs); };
     render();
+    // 오디오 해설이 있으면 바로 재생(기본값). 브라우저가 자동 재생을 막으면 예전처럼 버튼을 눌러 시작한다.
+    if (ov && cur < total - 1) {
+      const from = cur;
+      ovOn = true;
+      if (cur < 1) { cur = 1; render(true); }
+      ovJump(cur);
+      ovAudio.play().then(ovSyncBtn).catch(() => { ovOn = false; if (from !== cur) { cur = from; render(true); } ovSyncBtn(); });
+    }
   }
 
   function go(h) { location.hash = h; }
